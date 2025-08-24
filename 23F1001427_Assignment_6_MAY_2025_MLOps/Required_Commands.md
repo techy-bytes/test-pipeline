@@ -60,7 +60,6 @@ echo "✅ APIs enabled successfully!"
 echo "Creating GKE cluster (this will take several minutes)..."
 gcloud container clusters create exam \
     --region=us-central1 \
-    --node-pool=default-pool \
     --num-nodes=2 \
     --machine-type=e2-medium \
     --disk-size=20GB \
