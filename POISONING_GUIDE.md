@@ -1,4 +1,4 @@
-# Label Poisoning Guide
+# Poisoning Guide - Classes
 
 This guide explains how to use different levels of label poisoning for the iris dataset and their typical use cases.
 
