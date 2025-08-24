@@ -145,12 +145,12 @@ curl -X POST http://your-service-ip/predict_batch \
 
 1. Build the image:
    ```bash
-   docker build -t iris-api .
+   docker build -t exam-api .
    ```
 
 2. Run the container:
    ```bash
-   docker run -p 8000:8000 iris-api
+   docker run -p 8000:8000 exam-api
    ```
 
 ## 🚧 Production Deployment Guide
@@ -189,10 +189,10 @@ git push origin main  # GitHub Actions will handle everything
 #### Step 4: Verify Deployment
 ```bash
 # Check if pods are running
-kubectl get pods -l app=iris-api
+kubectl get pods -l app=exam-api
 
 # Get external IP (may take a few minutes)
-kubectl get service iris-api-service
+kubectl get service exam-service
 
 # Test the deployed API
 curl http://EXTERNAL_IP/health
@@ -231,10 +231,10 @@ The automated pipeline triggered on every push to `main`:
 
 ```bash
 # View application logs
-kubectl logs -l app=iris-api
+kubectl logs -l app=exam-api
 
 # Follow logs in real-time
-kubectl logs -f deployment/iris-api
+kubectl logs -f deployment/exam-api
 ```
 
 ## CI/CD Pipeline Features
@@ -286,10 +286,10 @@ ls -la *.joblib
 #### "Can't access deployed API"
 ```bash
 # Check if pods are running
-kubectl get pods -l app=iris-api
+kubectl get pods -l app=exam-api
 
 # Check service status
-kubectl get service iris-api-service
+kubectl get service exam-service
 
 # If external IP is pending, wait a few minutes and check again
 # If still pending, check Google Cloud Console for LoadBalancer issues
@@ -317,7 +317,7 @@ uvicorn src.api:app --reload
    uvicorn src.api:app --log-level debug
    
    # Kubernetes logs
-   kubectl logs -l app=iris-api
+   kubectl logs -l app=exam-api
    ```
 
 2. **Validate your setup**:
@@ -357,9 +357,9 @@ uvicorn src.api:app --reload
 
 ### For Production Operations
 1. **Monitor health**: Check `/health` endpoint regularly
-2. **Scale as needed**: Use `kubectl scale deployment iris-api --replicas=N`
+2. **Scale as needed**: Use `kubectl scale deployment exam-api --replicas=N`
 3. **Update the app**: Push to main branch for automatic deployment
-4. **View logs**: `kubectl logs -f deployment/iris-api`
+4. **View logs**: `kubectl logs -f deployment/exam-api`
 
 ## 📚 Additional Resources
 

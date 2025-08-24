@@ -2,7 +2,12 @@
 
 This guide walks you through setting up the GCP infrastructure needed to deploy the Iris API to production.
 
-## ⏱️ Time Required
+## ⏱️ T# Check service status  
+kubectl get service exam-service
+# Expected: External IP assigned (may take 2-5 minutes)
+
+# 3. Test the API
+EXTERNAL_IP=$(kubectl get service exam-service -o jsonpath='{.status.loadBalancer.ingress[0].ip}')quired
 - **First time**: 20-30 minutes
 - **Experienced**: 10-15 minutes
 
@@ -53,7 +58,7 @@ echo "✅ APIs enabled successfully!"
 ```bash
 # Create the cluster (takes 5-10 minutes)
 echo "Creating GKE cluster (this will take several minutes)..."
-gcloud container clusters create iris-cluster \
+gcloud container clusters create exam \
     --region=us-central1 \
     --node-pool=default-pool \
     --num-nodes=2 \
@@ -66,7 +71,7 @@ gcloud container clusters create iris-cluster \
     --enable-autoupgrade
 
 # Get cluster credentials
-gcloud container clusters get-credentials iris-cluster --region=us-central1
+gcloud container clusters get-credentials exam --region=us-central1
 
 echo "✅ Cluster created successfully!"
 ```
@@ -75,10 +80,10 @@ echo "✅ Cluster created successfully!"
 
 ```bash
 # Create Docker repository
-gcloud artifacts repositories create iris-api \
+gcloud artifacts repositories create exam-api \
     --repository-format=docker \
     --location=us-central1 \
-    --description="Iris API Docker repository"
+    --description="Exam API Docker repository"
 
 # Configure Docker authentication
 gcloud auth configure-docker us-central1-docker.pkg.dev
@@ -140,7 +145,7 @@ kubectl apply -f k8s/deployment.yaml
 
 # Check if everything is working
 echo "Checking deployment status..."
-kubectl get pods -l app=iris-api
+kubectl get pods -l app=exam-api
 kubectl get services
 
 echo "✅ Setup complete! Push to main branch to trigger automatic deployment."
@@ -151,15 +156,15 @@ echo "✅ Setup complete! Push to main branch to trigger automatic deployment."
 ### Check Your Deployment
 ```bash
 # 1. Verify pods are running
-kubectl get pods -l app=iris-api
+kubectl get pods -l app=exam-api
 # Expected: 2 pods in "Running" status
 
 # 2. Check service status  
-kubectl get service iris-api-service
+kubectl get service exam-service
 # Expected: External IP assigned (may take 2-5 minutes)
 
 # 3. Test the API
-EXTERNAL_IP=$(kubectl get service iris-api-service -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+EXTERNAL_IP=$(kubectl get service exam-service -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
 echo "Testing API at: http://$EXTERNAL_IP"
 curl http://$EXTERNAL_IP/health
 
@@ -170,10 +175,10 @@ curl http://$EXTERNAL_IP/health
 ### View Application Logs
 ```bash
 # Real-time logs from all pods
-kubectl logs -f deployment/iris-api
+kubectl logs -f deployment/exam-api
 
 # Logs from specific pod
-kubectl logs -l app=iris-api --tail=50
+kubectl logs -l app=exam-api --tail=50
 ```
 
 ## 🔧 Operations & Maintenance
@@ -181,29 +186,29 @@ kubectl logs -l app=iris-api --tail=50
 ### Scaling
 ```bash
 # Scale to more replicas
-kubectl scale deployment iris-api --replicas=5
+kubectl scale deployment exam-api --replicas=5
 
 # Check autoscaling status
-kubectl get hpa iris-api-hpa
+kubectl get hpa exam-api-hpa
 ```
 
 ### Updates
 After pushing to main branch, GitHub Actions handles updates automatically. Monitor with:
 ```bash
 # Watch deployment rollout
-kubectl rollout status deployment/iris-api
+kubectl rollout status deployment/exam-api
 
 # Check deployment history
-kubectl rollout history deployment/iris-api
+kubectl rollout history deployment/exam-api
 ```
 
 ### Manual Update (if needed)
 ```bash
 # Update to specific image
-kubectl set image deployment/iris-api iris-api=us-central1-docker.pkg.dev/$PROJECT_ID/iris-api/iris-api:latest
+kubectl set image deployment/exam-api exam-api=us-central1-docker.pkg.dev/$PROJECT_ID/exam-api/exam-api:latest
 
 # Restart deployment
-kubectl rollout restart deployment/iris-api
+kubectl rollout restart deployment/exam-api
 ```
 
 ## Cleanup
@@ -215,10 +220,10 @@ To remove all resources when no longer needed:
 kubectl delete -f k8s/deployment.yaml
 
 # Delete GKE cluster
-gcloud container clusters delete iris-cluster --region=us-central1
+gcloud container clusters delete exam --region=us-central1
 
 # Delete Artifact Registry repository
-gcloud artifacts repositories delete iris-api --location=us-central1
+gcloud artifacts repositories delete exam-api --location=us-central1
 
 # Delete service account
 gcloud iam service-accounts delete github-actions@$PROJECT_ID.iam.gserviceaccount.com
@@ -241,7 +246,7 @@ gcloud config get-value project
 #### "Cluster not found" errors
 ```bash
 # Make sure you're connected to the right cluster
-gcloud container clusters get-credentials iris-cluster --region=us-central1
+gcloud container clusters get-credentials exam --region=us-central1
 
 # Verify connection
 kubectl cluster-info
@@ -254,13 +259,13 @@ kubectl get nodes
 kubectl describe nodes
 
 # Check pod events
-kubectl describe pods -l app=iris-api
+kubectl describe pods -l app=exam-api
 ```
 
 #### "External IP stuck on <pending>"
 ```bash
 # Check service events
-kubectl describe service iris-api-service
+kubectl describe service exam-service
 
 # This is normal for first 2-5 minutes
 # If stuck longer, check Google Cloud Console → Network Services → Load Balancing
@@ -283,13 +288,13 @@ kubectl describe service iris-api-service
 ### Getting Help
 ```bash
 # Check all resources
-kubectl get all -l app=iris-api
+kubectl get all -l app=exam-api
 
 # View events
 kubectl get events --sort-by=.metadata.creationTimestamp
 
 # Debug pod issues
-kubectl describe pods -l app=iris-api
+kubectl describe pods -l app=exam-api
 ```
 
 ## Security Considerations

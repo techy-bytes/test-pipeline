@@ -1,6 +1,13 @@
 # 🚀 Getting Started Checklist
 
-Use this checklist to get up and running quickly, whether for local development or production deployment.
+Use this checklist to get up and running q- [ ] **Verify deployment**
+  `2. **Pods not sta### For Monitoring:
+- [ ] **Set up alerts**: Monitor the `/health` endpoint
+- [ ] **Check logs**: Use `kubectl logs -f deployment/exam-api`
+- [ ] **Scale as needed**: Use HPA or manual scalingg?** → Run `kubectl describe pods -l app=exam-api`
+3. **Can't access API?** → Wait 2-5 minutes for external IP, then check load balancer in Google Cloud Consolebash
+  kubectl get pods -l app=exam-api
+  kubectl get service exam-servicely, whether for local development or production deployment.
 
 ## 📝 Choose Your Path
 
@@ -74,15 +81,15 @@ Use this checklist to get up and running quickly, whether for local development 
 
 - [ ] **Verify deployment**
   ```bash
-  kubectl get pods -l app=iris-api
-  kubectl get service iris-api-service
+  kubectl get pods -l app=exam-api
+  kubectl get service exam-service
   ```
   Expected: Pods running, external IP assigned
 
 - [ ] **Test deployed API**
   ```bash
   # Get external IP
-  EXTERNAL_IP=$(kubectl get service iris-api-service -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+  EXTERNAL_IP=$(kubectl get service exam-service -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
   curl http://$EXTERNAL_IP/health
   ```
   Expected: API responds from production
@@ -100,7 +107,7 @@ Use this checklist to get up and running quickly, whether for local development 
 
 ### Production Deployment Issues
 1. **GitHub Actions failing?** → Check [Required_Commands.md troubleshooting](./Required_Commands.md#troubleshooting)
-2. **Pods not starting?** → Run `kubectl describe pods -l app=iris-api`
+2. **Pods not starting?** → Run `kubectl describe pods -l app=exam-api`
 3. **Can't access API?** → Wait 2-5 minutes for external IP, then check load balancer in Google Cloud Console
 
 ## 🎯 What's Next?
@@ -118,7 +125,7 @@ Use this checklist to get up and running quickly, whether for local development 
 
 ### For Monitoring:
 - [ ] **Set up alerts**: Monitor the `/health` endpoint
-- [ ] **Check logs**: Use `kubectl logs -f deployment/iris-api`
+- [ ] **Check logs**: Use `kubectl logs -f deployment/exam-api`
 - [ ] **Scale as needed**: Use HPA or manual scaling
 
 ---
